@@ -1,0 +1,254 @@
+# Knowflow backend — local configuration template
+#
+# 用法：
+#   1) 复制本文件为 application.yml：
+#        cp src/main/resources/application.yml.example src/main/resources/application.yml
+#   2) 把所有 ${XXX:default} 占位替换为真实值（建议放到环境变量 / .env，不要进 git）。
+#   3) 真实密钥（DeepSeek / OSS / MySQL / JWT 私钥）绝不要硬编码进 yml。
+#
+# Spring 占位语法：${VAR_NAME:default_value} —— 环境变量不存在时用默认值；为空时取空串。
+
+server:
+  port: 8084
+
+spring:
+  application:
+    name: knowflow-auth
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:knowflow}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 600000
+      max-lifetime: 1700000
+      keepalive-time: 300000
+      connection-timeout: 30000
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    template:
+      default-topic: counter-events
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      linger: 10ms
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
+    consumer:
+      group-id: counter-agg
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: latest
+      enable-auto-commit: false
+    listener:
+      type: single
+      ack-mode: manual
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:}
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-chat
+          temperature: 0.8
+    openai:
+      base-url: ${OPENAI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode}
+      api-key: ${OPENAI_API_KEY:}
+      embedding:
+        options:
+          model: text-embedding-v4
+          dimensions: 1536
+    vectorstore:
+      elasticsearch:
+        initialize-schema: true
+        index-name: knowflow-ai-index
+        dimensions: 1536
+  elasticsearch:
+    uris: ${ES_URI:http://localhost:9200}
+
+canal:
+  enabled: ${CANAL_ENABLED:false}
+  host: ${CANAL_HOST:localhost}
+  port: ${CANAL_PORT:11111}
+  destination: ${CANAL_DESTINATION:example}
+  username: ${CANAL_USER:}
+  password: ${CANAL_PASSWORD:}
+  filter: knowflow\.outbox
+  batchSize: 1000
+  intervalMs: 1000
+
+counter:
+  rebuild:
+    enabled: false
+    lock:
+      ttl-ms: 5000
+      watchdog-ms: 30000
+    rate:
+      permits: 3
+      window-seconds: 10
+    backoff:
+      base-ms: 500
+      max-ms: 30000
+
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+auth:
+  jwt:
+    issuer: knowflow
+    key-id: knowflow-key
+    # 真实部署请把 keys/ 放到外部目录并通过 classpath 之外的方式加载
+    private-key: classpath:keys/private.pem
+    public-key: classpath:keys/public.pem
+    access-token-ttl: PT15M
+    refresh-token-ttl: P7D
+  verification:
+    code-length: 6
+    ttl: PT5M
+    max-attempts: 5
+    send-interval: PT60S
+    daily-limit: 10
+  password:
+    bcrypt-strength: 12
+    min-length: 8
+
+logging:
+  level:
+    root: INFO
+    '[com.cht]': DEBUG
+
+alioss:
+  endpoint: ${OSS_ENDPOINT:}
+  access-key-id: ${OSS_ACCESS_KEY_ID:}
+  access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+  bucket: ${OSS_BUCKET:}
+  public-domain: ${OSS_PUBLIC_DOMAIN:}
+  folder: avatars
+
+rag:
+  chunk:
+    max-chars: 800
+    overlap-chars: 100
+    min-chars: 80
+    strategy: heading-window
+    parent-max-chars: 2400
+  retrieval:
+    vector-top-k: 20
+    bm25-top-k: 20
+    final-top-k: 5
+    enable-bm25: true
+    enable-graph-expand: true
+    fusion-method: rrf
+    vector-weight: 0.6
+    bm25-weight: 0.4
+    rrf-k: 60
+    embedding-field: embedding
+  rerank:
+    enabled: false
+    mode: noop
+    top-k: 5
+    timeout-ms: 6000
+    http-endpoint: ""
+    http-api-key: ""
+    http-model: ""
+    llm-provider: deepseek
+  rewrite:
+    enabled: false
+    mode: none
+    multi-query-count: 3
+    timeout-ms: 6000
+    llm-provider: deepseek
+  graph:
+    adapter: noop
+    neo4j-uri: ""
+    neo4j-user: ""
+    neo4j-password: ""
+    max-hops: 2
+    max-extra: 8
+  quality:
+    min-evidence-score: 0.45
+    min-answer-support-score: 0.6
+    accept-top1-score: 0.75
+    min-summary-coverage: 3
+    rich-evaluator: false
+    verifier-llm-judge: false
+  verifier:
+    llm-provider: deepseek
+    timeout-ms: 6000
+  generation:
+    model-name: deepseek-chat
+    temperature: 0.2
+    max-tokens: 1024
+    summary-max-tokens: 2048
+  image:
+    enabled: false
+    model-version: v1
+    max-per-post: 1000
+    min-confidence: 0.3
+  llm:
+    active: deepseek
+    timeout-ms: 30000
+    providers:
+      deepseek:
+        enabled: true
+        api-key: ${DEEPSEEK_API_KEY:}
+        base-url: https://api.deepseek.com
+        chat-model: deepseek-chat
+      bailian:
+        enabled: false
+        api-key: ${BAILIAN_API_KEY:}
+        base-url: https://dashscope.aliyuncs.com/compatible-mode
+        chat-model: qwen-plus
+  analyzer:
+    use-llm: true
+    llm-provider: deepseek
+    llm-temperature: 0.0
+    llm-max-tokens: 256
+    llm-timeout-ms: 8000
+    summary-keywords: [总结, 概括, 整篇, 全文, summary, summarize]
+    image-keywords: [图, 截图, 图片, 表格, 表格里, image, picture, chart]
+    graph-keywords: [对比, 关系, 主题, 全局, 跨段落, 跨章]
+    out-of-scope-keywords: [源码, github, 仓库, outbox, kafka, canal 配置]
+    summary-scope-keywords: [这篇文章, 本文, 当前知文, 全文, 整篇, 主要内容, 核心观点, 主题, 这篇]
+    summary-action-keywords: [说什么, 讲什么, 讲了啥, 总结, 概括, 梳理, 介绍了什么, 介绍, 大意, 中心思想, 归纳, 讲了哪些, 有哪些内容]
+  in-post:
+    max-per-post: 1000
+  summary:
+    max-evidence-chunks: 12
+    max-context-chars: 10000
+    llm-topic-summary: false
+    llm-provider: deepseek
+    llm-timeout-ms: 8000
+    llm-target-chars: 500
+
+cache:
+  l2:
+    public-cfg:
+      ttl-seconds: 15
+      max-size: 1000
+    mine-cfg:
+      ttl-seconds: 10
+      max-size: 1000
+  hotkey:
+    window-seconds: 60
+    segment-seconds: 10
+    level-low: 50
+    level-medium: 200
+    level-high: 500
+    extend-low-seconds: 20
+    extend-medium-seconds: 60
+    extend-high-seconds: 120

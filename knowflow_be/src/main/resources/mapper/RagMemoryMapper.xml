@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cht.llm.rag.memory.RagMemoryMapper">
+
+    <select id="findConversationForUser" resultType="com.cht.llm.rag.memory.RagConversation">
+        SELECT id, user_id, post_id, title, status, created_at, updated_at
+        FROM rag_conversations
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND post_id = #{postId}
+          AND status = 'active'
+    </select>
+
+    <insert id="insertConversation" parameterType="com.cht.llm.rag.memory.RagConversation">
+        INSERT INTO rag_conversations (id, user_id, post_id, title, status, created_at, updated_at)
+        VALUES (#{id}, #{userId}, #{postId}, #{title}, #{status}, NOW(3), NOW(3))
+    </insert>
+
+    <select id="nextSequenceNo" resultType="int">
+        SELECT COALESCE(MAX(sequence_no), 0) + 1
+        FROM rag_messages
+        WHERE conversation_id = #{conversationId}
+    </select>
+
+    <insert id="insertMessage" parameterType="com.cht.llm.rag.memory.RagMessage">
+        INSERT INTO rag_messages
+        (id, conversation_id, role, content, citations_json, trace_id, sequence_no, created_at)
+        VALUES
+        (#{id}, #{conversationId}, #{role}, #{content}, #{citationsJson}, #{traceId}, #{sequenceNo}, NOW(3))
+    </insert>
+
+    <select id="listRecentMessages" resultType="com.cht.llm.rag.memory.RagMessage">
+        SELECT id, conversation_id, role, content, citations_json, trace_id, sequence_no, created_at
+        FROM (
+            SELECT id, conversation_id, role, content, citations_json, trace_id, sequence_no, created_at
+            FROM rag_messages
+            WHERE conversation_id = #{conversationId}
+            ORDER BY sequence_no DESC
+            LIMIT #{limit}
+        ) t
+        ORDER BY sequence_no ASC
+    </select>
+
+    <select id="countMessages" resultType="int">
+        SELECT COUNT(1)
+        FROM rag_messages
+        WHERE conversation_id = #{conversationId}
+    </select>
+
+    <select id="findSummary" resultType="com.cht.llm.rag.memory.RagConversationSummary">
+        SELECT conversation_id, summary, last_message_id, updated_at
+        FROM rag_conversation_summaries
+        WHERE conversation_id = #{conversationId}
+    </select>
+
+    <insert id="upsertSummary" parameterType="com.cht.llm.rag.memory.RagConversationSummary">
+        INSERT INTO rag_conversation_summaries (conversation_id, summary, last_message_id, updated_at)
+        VALUES (#{conversationId}, #{summary}, #{lastMessageId}, NOW(3))
+        ON DUPLICATE KEY UPDATE
+            summary = VALUES(summary),
+            last_message_id = VALUES(last_message_id),
+            updated_at = NOW(3)
+    </insert>
+
+    <insert id="insertUserMemory" parameterType="com.cht.llm.rag.memory.RagUserMemory">
+        INSERT INTO rag_user_memories
+        (id, user_id, memory_type, content, confidence, source_conversation_id, source_message_id, expires_at, created_at, updated_at)
+        VALUES
+        (#{id}, #{userId}, #{memoryType}, #{content}, #{confidence}, #{sourceConversationId}, #{sourceMessageId}, #{expiresAt}, NOW(3), NOW(3))
+    </insert>
+
+    <select id="listRecentUserMemories" resultType="com.cht.llm.rag.memory.RagUserMemory">
+        SELECT id, user_id, memory_type, content, confidence, source_conversation_id, source_message_id, expires_at, created_at, updated_at
+        FROM rag_user_memories
+        WHERE user_id = #{userId}
+          AND (expires_at IS NULL OR expires_at > NOW())
+        ORDER BY confidence DESC, updated_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listRecentUserMemoriesByType" resultType="com.cht.llm.rag.memory.RagUserMemory">
+        SELECT id, user_id, memory_type, content, confidence, source_conversation_id, source_message_id, expires_at, created_at, updated_at
+        FROM rag_user_memories
+        WHERE user_id = #{userId}
+          AND memory_type = #{type}
+          AND (expires_at IS NULL OR expires_at > NOW())
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

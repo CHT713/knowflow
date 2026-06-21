@@ -1,0 +1,92 @@
+# ===========================================
+# Knowflow — top-level .gitignore
+# ===========================================
+
+# ---- OS / editor noise ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---- IDE (IntelliJ / Eclipse / NetBeans) ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+.sts4-cache
+.apt_generated
+build/
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# ---- Build outputs ----
+**/target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+**/dist/
+**/build/
+**/out/
+
+# ---- Frontend ----
+node_modules/
+.pnpm-store/
+.yarn/
+.vite/
+coverage/
+*.tsbuildinfo
+.npm
+.eslintcache
+.parcel-cache/
+
+# ---- Secrets / credentials / keys ----
+# 任何带密钥、签名、证书、凭据的本地文件都不要入库
+**/keys/*.pem
+**/keys/*.key
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/secrets.*
+**/credentials.*
+
+# .env 与 .env.* 一律不入库（仅保留 .env.example）
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# 所有日志
+*.log
+logs/
+*.tsbuildinfo
+dev-server.log
+dev-server.err.log
+
+# ---- 临时 / 缓存 ----
+.temp/
+.tmp/
+*.bak
+*.orig
+*.rej
+nul
+hprof.txt
+hs_err_pid*.log
+replay_pid*.log
+
+# ---- OS specific ----
+ehthumbs.db
+ehthumbs_vista.db
+.Trashes
+$RECYCLE.BIN/

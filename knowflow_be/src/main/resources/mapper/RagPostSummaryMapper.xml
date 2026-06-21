@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cht.llm.rag.memory.RagPostSummaryMapper">
+
+    <select id="findDocumentSummary" resultType="com.cht.llm.rag.memory.RagPostSummary">
+        SELECT id, post_id, content_sha256, summary_type, heading_path, summary, model_name, created_at, updated_at
+        FROM rag_post_summaries
+        WHERE post_id = #{postId}
+          AND summary_type = 'document'
+        LIMIT 1
+    </select>
+
+    <delete id="deleteByPostId">
+        DELETE FROM rag_post_summaries
+        WHERE post_id = #{postId}
+    </delete>
+
+    <delete id="deleteByPostIdAndType">
+        DELETE FROM rag_post_summaries
+        WHERE post_id = #{postId}
+          AND summary_type = #{summaryType}
+    </delete>
+
+    <insert id="upsert" parameterType="com.cht.llm.rag.memory.RagPostSummary">
+        INSERT INTO rag_post_summaries
+        (post_id, content_sha256, summary_type, heading_path, summary, model_name, created_at, updated_at)
+        VALUES
+        (#{postId}, #{contentSha256}, #{summaryType}, #{headingPath}, #{summary}, #{modelName}, NOW(3), NOW(3))
+        ON DUPLICATE KEY UPDATE
+            content_sha256 = VALUES(content_sha256),
+            heading_path = VALUES(heading_path),
+            summary = VALUES(summary),
+            model_name = VALUES(model_name),
+            updated_at = NOW(3)
+    </insert>
+
+</mapper>

@@ -1,0 +1,16 @@
+
+RelationServiceImpl写入Outbox
+   ↓
+Canal监听MySQL binlog
+   ↓
+CanalKafkaBridge发送到Kafka
+   ↓
+CanalOutboxConsumer消费消息
+   ↓
+RelationEventProcessor处理事件
+   ├─ 插入粉丝表(follower)
+   ├─ 更新Redis ZSet缓存
+   └─ 更新用户计数器
+
+
+

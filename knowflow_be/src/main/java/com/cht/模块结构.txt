@@ -1,0 +1,22 @@
+com.cht/
+├── auth/           # 认证模块（登录、注册、JWT、验证码）
+├── cache/          # 缓存模块（热点检测）
+├── common/         # 公共模块（异常处理、工具类）
+├── config/         # 配置模块
+├── counter/        # 计数模块（点赞、收藏等）
+├── knowpost/       # 知识帖子模块
+├── llm/            # 大语言模型模块
+├── profile/        # 用户资料模块
+├── relation/       # 用户关系模块
+├── search/         # 搜索模块
+├── storage/        # 存储模块（OSS）
+└── user/           # 用户模块
+
+
+每个模块通常包含以下层次：
+api/ - Controller层，处理HTTP请求
+service/ - 业务逻辑层
+mapper/ - 数据访问层（MyBatis）
+model/ 或 domain/ - 数据模型
+dto/ - 数据传输对象
+config/ - 模块配置

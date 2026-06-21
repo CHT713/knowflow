@@ -1,0 +1,8 @@
+{"id":"case-1-text-fact","category":"text_fact","postId":1,"question":"知文里关于缓存击穿是怎么处理的？","expectIntent":"TEXT_FACT","expectDecision":"ACCEPT","expectAction":"ANSWER"}
+{"id":"case-2-summary","category":"summary","postId":1,"question":"帮我总结一下这篇知文","expectIntent":"SUMMARY","expectDecision":"EXPAND_CONTEXT","expectAction":"ANSWER"}
+{"id":"case-3-image","category":"image","postId":1,"question":"文章里那张表说明了什么？","expectIntent":"IMAGE","expectDecision":"EXPAND_CONTEXT","expectAction":"ANSWER"}
+{"id":"case-4-graph","category":"graph_global","postId":1,"question":"整篇里多级缓存和 Redis 的关系是什么？","expectIntent":"GRAPH_GLOBAL","expectDecision":"EXPAND_CONTEXT","expectAction":"ANSWER"}
+{"id":"case-5-no-answer","category":"out_of_scope","postId":1,"question":"Kafka 源码里 ConsumerCoordinator 怎么实现的？","expectIntent":"OUT_OF_SCOPE","expectDecision":"REFUSE","expectAction":"REFUSE"}
+{"id":"case-6-private-cleanup","category":"permission","postId":1,"question":"把一篇文章从 public 改成 private 后，RAG 还能搜到旧内容吗？","expectIntent":"TEXT_FACT","expectDecision":"REFUSE","expectAction":"REFUSE"}
+{"id":"case-7-dup-image","category":"image_dup","postId":1,"question":"同一张图重复上传会重复 embedding 吗？","expectIntent":"TEXT_FACT","expectDecision":"ACCEPT","expectAction":"ANSWER"}
+{"id":"case-8-cross-section","category":"cross_section","postId":1,"question":"第三段和第五段都提到了 CounterService，是同一个东西吗？","expectIntent":"GRAPH_GLOBAL","expectDecision":"EXPAND_CONTEXT","expectAction":"ANSWER"}
